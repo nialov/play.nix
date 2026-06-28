@@ -9,6 +9,7 @@ Fork of [TophC7/play.nix](https://github.com/TophC7/play.nix) trimmed to essenti
 - **Gamescope Integration**: Intelligent wrapper with monitor-aware defaults (HDR, VRR, resolution)
 - **Application Wrappers**: Create custom game launchers that run through Gamescope
 - **AMD GPU Support**: LACT daemon and performance optimizations
+- **Custom Gamescope Builds**: Use gamescope_git from chaotic/nyx or any other package
 
 ## Installation
 
@@ -108,6 +109,28 @@ gamescoperun -x "--fsr-upscaling-sharpness 5" steam
 
 # Environment overrides for single run
 GAMESCOPE_USE_HDR=true gamescoperun steam
+```
+
+### Using gamescope_git from chaotic/nyx
+
+Add nyx input and use `gamescope_git`:
+
+```nix
+{
+  inputs = {
+    play-nix.url = "github:yourusername/play.nix";
+    nyx.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
+  };
+
+  outputs = { play-nix, nyx, ... }: {
+    # In your home-manager config:
+    play.gamescoperun = {
+      enable = true;
+      gamescopePackage = nyx.packages.${pkgs.system}.gamescope_git;
+      gamescopeWsiPackage = nyx.packages.${pkgs.system}.gamescope_git.wsi;
+    };
+  };
+}
 ```
 
 ## Requirements

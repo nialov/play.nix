@@ -9,12 +9,7 @@
       nixpkgs,
       ...
     }:
-    let
-      lib = nixpkgs.lib.extend (import ./lib);
-    in
     {
-      inherit lib;
-
       nixosModules = {
         play = import ./modules/nixos self;
         default = self.nixosModules.play;
@@ -22,7 +17,7 @@
 
       homeManagerModules = {
         play = import ./modules/home {
-          inherit lib;
+          lib = nixpkgs.lib;
           flake = self;
         };
         default = self.homeManagerModules.play;

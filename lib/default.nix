@@ -1,44 +1,44 @@
-# Extend nixpkgs lib with gamescope utilities
+# Gamescope utility functions (no lib extension)
 #
 # Usage:
-#   lib = nixpkgs.lib.extend (import ./lib);
+#   playLib = import ./lib { inherit lib; };
 #
-baseLib:
-baseLib.extend (
-  final: _: {
-    desktop = {
-      monitors = (import ./monitors.nix { lib = final; }).monitors;
-    };
+{ lib }:
+let
+  monitorLib = (import ./monitors.nix { inherit lib; }).monitors;
+in
+{
+  # Re-export monitor utilities
+  monitors = monitorLib;
 
-    gamescope = {
-      # Helper to convert Nix attrs to gamescope command-line arguments
-      toCliArgs =
-        attrs:
-        let
-          argToString =
-            name: value:
-            if builtins.isBool value then if value then "--${name}" else "" else "--${name} ${toString value}";
+  gamescope = {
+    # Convert Nix attrs to gamescope CLI arguments
+    toCliArgs =
+      attrs:
+      let
+        argToString =
+          name: value:
+          if builtins.isBool value then if value then "--${name}" else "" else "--${name} ${toString value}";
+        nonEmptyArgs = lib.filter (s: s != "") (lib.mapAttrsToList argToString attrs);
+      in
+      lib.concatStringsSep " " nonEmptyArgs;
 
-          nonEmptyArgs = final.filter (s: s != "") (final.mapAttrsToList argToString attrs);
-        in
-        final.concatStringsSep " " nonEmptyArgs;
+    # Convert Nix attrs to fish 'set -x' commands
+    toEnvCommands =
+      attrs:
+      lib.concatStringsSep "\n" (
+        lib.mapAttrsToList (name: value: "set -x ${name} '${toString value}'") attrs
+      );
 
-      # Helper to convert Nix attrs to fish 'set -x' commands
-      toEnvCommands =
-        attrs:
-        final.concatStringsSep "\n" (
-          final.mapAttrsToList (name: value: "set -x ${name} '${toString value}'") attrs
-        );
+    # Ensure value is integer, ceiling floats
+    toInt = value: if builtins.isInt value then value else builtins.ceil value;
 
-      # Ensure a value is an integer, ceiling floats
-      toInt = value: if builtins.isInt value then value else builtins.ceil value;
-
-      # Get monitor defaults for gamescope (uppercase convention)
-      getMonitorDefaults =
-        monitors:
-        let
-          defaults = final.desktop.monitors.getDefaults monitors;
-        in
+    # Get monitor defaults for gamescope (uppercase convention)
+    getMonitorDefaults =
+      monitors:
+      let
+        defaults = monitorLib.getDefaults monitors;
+      in
         {
           WIDTH = defaults.width;
           HEIGHT = defaults.height;
@@ -46,6 +46,5 @@ baseLib.extend (
           VRR = defaults.vrr;
           HDR = defaults.hdr;
         };
-    };
-  }
-)
+  };
+}

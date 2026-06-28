@@ -11,7 +11,7 @@ let
   cfg = config.play.wrappers;
 
   # Use shared lib function
-  inherit (playLib) toCliArgs;
+  inherit (playLib.gamescope) toCliArgs;
 
   # Function to create a wrapper for an application
   mkWrapper =

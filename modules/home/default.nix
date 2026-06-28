@@ -40,7 +40,7 @@
 
     # Pass play.nix's lib to all modules via _module.args
     _module.args = {
-      playLib = flake.lib;
+      playLib = import ../../lib { inherit lib; };
     };
   };
 }
