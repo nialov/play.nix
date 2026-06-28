@@ -22,18 +22,18 @@ Add to your `flake.nix`:
   outputs = { play-nix, ... }: {
     nixosConfigurations.yourhostname = nixpkgs.lib.nixosSystem {
       modules = [
-        play-nix.nixosModules.play
+        play-nix.nixosModules.amd
       ];
     };
   };
 }
 ```
 
-For Home Manager modules, ensure `inputs` is available:
+For Home Manager modules:
 
 ```nix
 {
-  imports = [ inputs.play-nix.homeManagerModules.play ];
+  imports = [ inputs.play-nix.homeManagerModules.gamescoperun ];
 }
 ```
 
@@ -42,7 +42,8 @@ For Home Manager modules, ensure `inputs` is available:
 ### NixOS
 
 ```nix
-play.amd.enable = true;  # AMD GPU optimization with LACT
+# AMD GPU optimization with LACT
+imports = [ inputs.play-nix.nixosModules.amd ];
 ```
 
 ### Home Manager
@@ -53,6 +54,7 @@ play.amd.enable = true;  # AMD GPU optimization with LACT
   osConfig,
   lib,
   pkgs,
+  inputs,
   ...
 }:
 {
@@ -72,12 +74,15 @@ play.amd.enable = true;  # AMD GPU optimization with LACT
   play.gamescoperun = {
     enable = true;
 
-    # Global defaults (can be overridden per-wrapper)
+    # Use gamescope_git from chaotic/nyx
+    gamescopePackage = inputs.nyx.packages.${pkgs.system}.gamescope_git;
+    gamescopeWsiPackage = inputs.nyx.packages.${pkgs.system}.gamescope_git.wsi;
+
+    # Global defaults
     defaultHDR = null;      # null = auto-detect monitor HDR
     defaultWSI = true;
     defaultSystemd = false;
 
-    # Optional: override base gamescope options
     baseOptions."fsr-upscaling" = true;
   };
 
@@ -88,11 +93,16 @@ play.amd.enable = true;  # AMD GPU optimization with LACT
       useHDR = true;
       useSystemd = true;
       extraOptions."steam" = true;
+      environment = {
+        STEAM_FORCE_DESKTOPUI_SCALING = 1;
+        STEAM_GAMEPADUI = 1;
+      };
     };
 
     heroic-gamescope = {
       enable = true;
       package = pkgs.heroic;
+      extraOptions."fsr-upscaling" = true;
     };
   };
 }
@@ -111,27 +121,14 @@ gamescoperun -x "--fsr-upscaling-sharpness 5" steam
 GAMESCOPE_USE_HDR=true gamescoperun steam
 ```
 
-### Using gamescope_git from chaotic/nyx
+## Module Structure
 
-Add nyx input and use `gamescope_git`:
-
-```nix
-{
-  inputs = {
-    play-nix.url = "github:yourusername/play.nix";
-    nyx.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
-  };
-
-  outputs = { play-nix, nyx, ... }: {
-    # In your home-manager config:
-    play.gamescoperun = {
-      enable = true;
-      gamescopePackage = nyx.packages.${pkgs.system}.gamescope_git;
-      gamescopeWsiPackage = nyx.packages.${pkgs.system}.gamescope_git.wsi;
-    };
-  };
-}
-```
+| Module | Description |
+|--------|-------------|
+| `nixosModules.amd` | AMD GPU configuration with LACT daemon |
+| `homeManagerModules.monitors` | Monitor configuration option |
+| `homeManagerModules.gamescoperun` | Gamescope wrapper script |
+| `homeManagerModules.wrappers` | Application wrapper generator |
 
 ## Requirements
 
