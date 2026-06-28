@@ -28,10 +28,10 @@ let
   finalHDR = if cfg.defaultHDR != null then cfg.defaultHDR else HDR;
   finalWSI = cfg.defaultWSI;
 
-  # Gamescope packages from nixpkgs
+  # Gamescope packages (user-configurable)
   gamescopePackages = {
-    gamescope = pkgs.gamescope;
-    gamescope-wsi = pkgs.gamescope-wsi or null;
+    gamescope = cfg.gamescopePackage;
+    gamescope-wsi = cfg.gamescopeWsiPackage;
   };
 
   # Base gamescope options derived from monitor configuration
@@ -285,6 +285,22 @@ in
 {
   options.play.gamescoperun = {
     enable = lib.mkEnableOption "gamescoperun, a wrapper for gamescope";
+
+    gamescopePackage = lib.mkOption {
+      type = lib.types.package;
+      default = pkgs.gamescope;
+      defaultText = lib.literalExpression "pkgs.gamescope";
+      example = lib.literalExpression "inputs.nyx.packages.\${pkgs.system}.gamescope_git";
+      description = "Gamescope package to use.";
+    };
+
+    gamescopeWsiPackage = lib.mkOption {
+      type = lib.types.nullOr lib.types.package;
+      default = pkgs.gamescope-wsi or null;
+      defaultText = lib.literalExpression "pkgs.gamescope-wsi or null";
+      example = lib.literalExpression "inputs.nyx.packages.\${pkgs.system}.gamescope_git.wsi";
+      description = "Gamescope WSI layer package to use. Set to null to disable.";
+    };
 
     defaultSystemd = lib.mkOption {
       type = lib.types.bool;
