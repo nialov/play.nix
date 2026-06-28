@@ -1,6 +1,6 @@
 { lib, ... }:
 {
-  flake.modules.nixos.amd = { pkgs, config, ... }:
+  flake.nixosModules.amd = { pkgs, config, ... }:
   let
     cfg = config.play.amd;
   in
