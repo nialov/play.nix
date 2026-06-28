@@ -2,8 +2,7 @@
 { config, pkgs, ... }:
 {
   imports = [
-    # Use mix.nix monitors module instead of local monitors.nix
-    flake.inputs.mix-nix.homeManagerModules.monitors
+    ./monitors.nix
     ./gamescoperun.nix
     ./wrappers.nix
   ];
@@ -24,7 +23,7 @@
       {
         assertion = config.play.monitors == [ ];
         message = ''
-          'play.monitors' has been removed in favor of 'monitors' from mix.nix.
+          'play.monitors' has been removed in favor of 'monitors'.
 
           Please update your configuration:
 
@@ -39,9 +38,8 @@
       }
     ];
 
-    # Pass play.nix's inputs to all modules via _module.args
+    # Pass play.nix's lib to all modules via _module.args
     _module.args = {
-      inputs = flake.inputs;
       playLib = flake.lib;
     };
   };

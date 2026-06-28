@@ -1,32 +1,19 @@
 {
-  description = "Play - Gaming setup for Wayland with configurable options and working defaults";
+  description = "Gamescope wrapper utilities for NixOS";
 
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    mix-nix = {
-      url = "github:tophc7/mix.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-  };
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
   outputs =
     {
       self,
       nixpkgs,
-      mix-nix,
       ...
-    }@inputs:
+    }:
     let
-      # Use mix.nix's extended lib
-      lib = mix-nix.lib;
+      lib = nixpkgs.lib.extend (import ./lib);
     in
     {
-      # Export play.nix specific lib utilities (gamescope helpers)
-      lib = import ./lib { inherit lib; };
+      inherit lib;
 
       nixosModules = {
         play = import ./modules/nixos self;

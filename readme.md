@@ -1,6 +1,6 @@
 # play.nix
 
-> A minimal NixOS flake for gamescope-wrapped gaming on Wayland.
+> Gamescope wrapper utilities for NixOS.
 
 Fork of [TophC7/play.nix](https://github.com/TophC7/play.nix) trimmed to essentials.
 
@@ -16,9 +16,7 @@ Add to your `flake.nix`:
 
 ```nix
 {
-  inputs = {
-    play-nix.url = "github:yourusername/play.nix";
-  };
+  inputs.play-nix.url = "github:yourusername/play.nix";
 
   outputs = { play-nix, ... }: {
     nixosConfigurations.yourhostname = nixpkgs.lib.nixosSystem {
@@ -30,7 +28,13 @@ Add to your `flake.nix`:
 }
 ```
 
-> **Note**: Uses [mix.nix](https://github.com/tophc7/mix.nix) internally for packages and monitor utilities.
+For Home Manager modules, ensure `inputs` is available:
+
+```nix
+{
+  imports = [ inputs.play-nix.homeManagerModules.play ];
+}
+```
 
 ## Configuration
 
@@ -51,10 +55,6 @@ play.amd.enable = true;  # AMD GPU optimization with LACT
   ...
 }:
 {
-  imports = [
-    inputs.play-nix.homeManagerModules.play
-  ];
-
   # Configure monitors for automatic gamescope settings
   monitors = [
     {
@@ -70,16 +70,14 @@ play.amd.enable = true;  # AMD GPU optimization with LACT
 
   play.gamescoperun = {
     enable = true;
-    
+
     # Global defaults (can be overridden per-wrapper)
     defaultHDR = null;      # null = auto-detect monitor HDR
     defaultWSI = true;
     defaultSystemd = false;
 
     # Optional: override base gamescope options
-    baseOptions = {
-      "fsr-upscaling" = true;
-    };
+    baseOptions."fsr-upscaling" = true;
   };
 
   play.wrappers = {

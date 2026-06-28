@@ -2,7 +2,6 @@
   lib,
   config,
   pkgs,
-  inputs,
   playLib,
   ...
 }:
@@ -12,7 +11,7 @@ let
   cfg = config.play.gamescoperun;
 
   # Use shared lib functions from play.nix lib (passed via _module.args)
-  inherit (playLib) toCliArgs getMonitorDefaults;
+  inherit (playLib.gamescope) toCliArgs getMonitorDefaults;
 
   # Use mix.nix monitors (config.monitors) instead of play.monitors
   monitorDefaults = getMonitorDefaults config.monitors;
@@ -29,18 +28,11 @@ let
   finalHDR = if cfg.defaultHDR != null then cfg.defaultHDR else HDR;
   finalWSI = cfg.defaultWSI;
 
-  # Select gamescope packages based on useGit option
-  gamescopePackages =
-    if cfg.useGit then
-      {
-        gamescope = inputs.mix-nix.packages.${pkgs.system}.gamescope-git;
-        gamescope-wsi = inputs.mix-nix.packages.${pkgs.system}.gamescope-git.wsi;
-      }
-    else
-      {
-        gamescope = pkgs.gamescope;
-        gamescope-wsi = pkgs.gamescope-wsi or null;
-      };
+  # Gamescope packages from nixpkgs
+  gamescopePackages = {
+    gamescope = pkgs.gamescope;
+    gamescope-wsi = pkgs.gamescope-wsi or null;
+  };
 
   # Base gamescope options derived from monitor configuration
   defaultBaseOptions = {
@@ -293,12 +285,6 @@ in
 {
   options.play.gamescoperun = {
     enable = lib.mkEnableOption "gamescoperun, a wrapper for gamescope";
-
-    useGit = lib.mkOption {
-      type = lib.types.bool;
-      default = true;
-      description = "Use git versions of gamescope from mix.nix for latest features";
-    };
 
     defaultSystemd = lib.mkOption {
       type = lib.types.bool;
