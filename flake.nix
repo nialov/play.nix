@@ -1,45 +1,12 @@
 {
-  description = "Play - Gaming setup for Wayland with configurable options and working defaults";
+  description = "Gamescope wrapper utilities for NixOS";
 
   inputs = {
+    flake-parts.url = "github:hercules-ci/flake-parts";
+    import-tree.url = "github:vic/import-tree";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    mix-nix = {
-      url = "github:tophc7/mix.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
-  outputs =
-    {
-      self,
-      nixpkgs,
-      mix-nix,
-      ...
-    }@inputs:
-    let
-      # Use mix.nix's extended lib
-      lib = mix-nix.lib;
-    in
-    {
-      # Export play.nix specific lib utilities (gamescope helpers)
-      lib = import ./lib { inherit lib; };
-
-      nixosModules = {
-        play = import ./modules/nixos self;
-        procon2 = import ./modules/nixos/procon2.nix;
-        default = self.nixosModules.play;
-      };
-
-      homeManagerModules = {
-        play = import ./modules/home {
-          inherit lib;
-          flake = self;
-        };
-        default = self.homeManagerModules.play;
-      };
-    };
+  outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; }
+    (inputs.import-tree ./modules);
 }
